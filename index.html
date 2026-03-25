@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>MPES + SEFAZ-ES • Planner de Estudos 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root{
+--plum: #2D1B4E;
+--grape: #4A2C7A;
+--violet: #6B46C1;
+--lavender: #9B7FD4;
+--lilac: #C4B0E8;
+--lilac-light:#EDE8F8;
+--lilac-pale: #F5F2FC;
+--off-white: #FAF9FD;
+
+--mpes-dark: #2D1B4E;
+--mpes-mid: #6B46C1;
+--mpes-light: #EDE8F8;
+--mpes-pale: #F5F2FC;
+
+--sefaz-dark: #0D4C3A;
+--sefaz-mid: #1A7A5E;
+--sefaz-light:#D4EDE7;
+--sefaz-pale: #EDF7F4;
+
+--amber: #B45309;
+--amber-light:#FEF3C7;
+--rose: #9B1C4A;
+--rose-light: #FCE7F0;
+
+--texto: #1A0F2E;
+--texto-med: #4A3570;
+--texto-leve: #7C6AA0;
+--borda: #D8CEEE;
+--shadow: 0 2px 12px rgba(45,27,78,.10);
+--shadow-lg: 0 8px 32px rgba(45,27,78,.16);
+--radius: 10px;
+--radius-lg: 16px;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+font-family:'DM Sans',sans-serif;
+background:var(--off-white);
+color:var(--texto);
+min-height:100vh;
+}
+
+h1,h2,h3,h4,h5,h6,
+.btn,.tag,.tab-btn,.week-title,.stat-val,.kanban-col-title,
+.topbar-logo,.countdown-pill,.week-tab,.view-btn,
+.cal-month-label,.week-stat-n,.pts-val,.stat-materia-pct,
+.bar-label,.kanban-col-count,.progress-global-label,.day-header{
+font-family:'Outfit',sans-serif;
+}
+
+/* ══════════════════════════════
+TOPBAR
+══════════════════════════════ */
+.topbar{
+background: linear-gradient(135deg, var(--plum) 0%, var(--grape) 100%);
+color:#fff;
+padding:0 28px;
+display:flex;
+align-items:center;
+justify-content:space-between;
+height:58px;
+position:sticky;
+top:0;
+z-index:200;
+box-shadow:0 4px 24px rgba(45,27,78,.30);
+}
+.topbar::after{
+content:'';
+position:absolute;
+bottom:0;left:0;right:0;
+height:2px;
+background:linear-gradient(90deg,var(--violet),var(--lavender),var(--sefaz-mid));
+}
+.topbar-logo{
+font-size:17px;font-weight:800;letter-spacing:.4px;
+display:flex;align-items:center;gap:10px;
+}
+.topbar-logo .badge-mpes{
+background:var(--violet);color:#fff;
+padding:3px 10px;border-radius:6px;font-size:12px;font-weight:700;
+border:1px solid rgba(255,255,255,.25);
+}
+.topbar-logo .badge-sefaz{
+background:var(--sefaz-dark);color:#D4EDE7;
+padding:3px 10px;border-radius:6px;font-size:12px;font-weight:700;
+border:1px solid rgba(255,255,255,.2);
+}
+.topbar-right{display:flex;align-items:center;gap:14px;}
+.motivation{font-size:11.5px;color:var(--lilac);font-style:italic;max-width:300px;text-align:right;line-height:1.4;}
+.countdown-pill{
+background:rgba(255,255,255,.12);
+border:1px solid rgba(255,255,255,.22);
+border-radius:20px;padding:5px 14px;
+font-size:12px;font-weight:600;color:#fff;white-space:nowrap;
+}
+
+/* ══════════════════════════════
+CALENDAR BAR
+══════════════════════════════ */
+.cal-bar{
+background:#fff;
+border-bottom:2px solid var(--borda);
+padding:14px 28px;
+display:flex;align-items:center;gap:20px;
+overflow-x:auto;
+}
+.cal-months{display:flex;gap:8px;}
+.cal-month{display:flex;flex-direction:column;align-items:center;min-width:48px;}
+.cal-month-label{font-size:10px;font-weight:700;color:var(--texto-leve);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;}
+.cal-weeks{display:flex;gap:3px;}
+.cal-week{
+width:12px;height:36px;border-radius:3px;
+background:var(--borda);cursor:pointer;transition:.2s;
+}
+.cal-week:hover{background:var(--lavender);}
+.cal-week.done{background:var(--violet);}
+.cal-week.active{background:var(--grape);outline:2px solid var(--violet);}
+.cal-week.partial{background:var(--lilac);}
+.progress-global{display:flex;align-items:center;gap:10px;margin-left:auto;flex-shrink:0;}
+.progress-global-bar{width:140px;height:10px;background:var(--lilac-light);border-radius:5px;overflow:hidden;}
+.progress-global-fill{height:100%;background:linear-gradient(90deg,var(--violet),var(--lavender));border-radius:5px;transition:.5s;}
+.progress-global-label{font-size:12px;font-weight:700;color:var(--violet);}
+
+/* ══════════════════════════════
+TABS NAV
+══════════════════════════════ */
+.tabs-nav{
+background:#fff;
+border-bottom:2px solid var(--borda);
+padding:0 28px;
+display:flex;gap:4px;
+position:sticky;top:58px;z-index:190;
+}
+.tab-btn{
+font-size:13px;font-weight:600;
+padding:14px 18px;border:none;background:none;
+cursor:pointer;color:var(--texto-leve);
+border-bottom:3px solid transparent;
+margin-bottom:-2px;transition:.2s;letter-spacing:.2px;
+}
+.tab-btn.active{color:var(--plum);border-bottom-color:var(--violet);}
+.tab-btn:hover:not(.active){color:var(--grape);}
+.tab-pane{display:none;padding:24px 28px 48px;}
+.tab-pane.active{display:block;}
+
+/* ══════════════════════════════
+WEEK TABS
+══════════════════════════════ */
+.week-tabs-wrap{
+display:flex;align-items:center;gap:8px;
+margin-bottom:20px;overflow-x:auto;padding-bottom:4px;
+}
+.week-tab{
+font-size:12px;font-weight:600;
+padding:6px 14px;border-radius:20px;
+border:2px solid var(--borda);
+cursor:pointer;background:#fff;color:var(--texto-leve);
+white-space:nowrap;transition:.2s;
+}
+.week-tab.active{background:var(--plum);color:#fff;border-color:var(--plum);}
+.week-tab.done{background:var(--lilac-light);color:var(--violet);border-color:var(--lilac);}
+.week-pane{display:none;}
+.week-pane.active{display:block;}
+
+/* ══════════════════════════════
+VIEW TOGGLE
+══════════════════════════════ */
+.view-toggle{display:flex;gap:6px;margin-bottom:18px;align-items:center;}
+.view-btn{
+font-size:12px;font-weight:600;
+padding:5px 14px;border-radius:8px;
+border:2px solid var(--borda);
+background:#fff;color:var(--texto-leve);
+cursor:pointer;transition:.2s;
+}
+.view-btn.active{background:var(--grape);color:#fff;border-color:var(--grape);}
+
+/* ══════════════════════════════
+WEEK HEADER
+══════════════════════════════ */
+.week-header{
+display:flex;align-items:center;gap:12px;
+margin-bottom:16px;flex-wrap:wrap;
+}
+.week-title{font-size:20px;font-weight:800;color:var(--plum);}
+.week-sub{
+font-size:12px;color:var(--texto-leve);
+background:var(--lilac-light);padding:3px 10px;border-radius:20px;
+}
+.week-stats{display:flex;gap:10px;margin-left:auto;}
+.week-stat{text-align:center;}
+.week-stat-n{font-size:18px;font-weight:800;color:var(--grape);}
+.week-stat-l{font-size:10px;color:var(--texto-leve);}
+
+/* ══════════════════════════════
+DAY GRID
+══════════════════════════════ */
+.days-grid{
+display:grid;
+grid-template-columns:repeat(7,1fr);
+gap:10px;
+}
+.day-col{
+background:#fff;
+border-radius:var(--radius);
+border:1px solid var(--borda);
+overflow:hidden;
+min-height:200px;
+transition:box-shadow .2s;
+}
+.day-col:hover{box-shadow:var(--shadow);}
+.day-header{
+padding:8px 10px;
+font-size:11px;font-weight:800;
+letter-spacing:.8px;text-transform:uppercase;
+}
+.day-header.mpes-day{
+background:linear-gradient(135deg,var(--mpes-light),#EEE9FA);
+color:var(--grape);
+border-bottom:2px solid var(--lilac);
+}
+.day-header.sefaz-day{
+background:linear-gradient(135deg,var(--sefaz-light),#E0F2EC);
+color:var(--sefaz-dark);
+border-bottom:2px solid #A8D8CC;
+}
+.day-header.both-day{
+background:linear-gradient(135deg,#EDE8F8 0%,#D4EDE7 100%);
+color:var(--texto-med);
+border-bottom:2px solid var(--lilac);
+}
+.day-body{
+padding:6px;
+display:flex;flex-direction:column;gap:5px;
+min-height:160px;
+}
+
+/* ══════════════════════════════
+KANBAN
+══════════════════════════════ */
+.kanban-board{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:14px;
+}
+.kanban-col{
+background:#fff;
+border-radius:var(--radius-lg);
+border:2px solid var(--borda);
+overflow:hidden;
+}
+.kanban-col-header{
+padding:12px 14px;
+display:flex;align-items:center;justify-content:space-between;
+}
+.kanban-col-title{font-size:13px;font-weight:700;}
+.kanban-col-count{
+font-size:11px;font-weight:700;
+background:var(--lilac-light);color:var(--texto-leve);
+padding:2px 8px;border-radius:20px;
+}
+.kanban-col-body{padding:8px;display:flex;flex-direction:column;gap:7px;min-height:120px;}
+.kanban-col[data-col="proximo"] .kanban-col-header{background:var(--lilac-pale);}
+.kanban-col[data-col="iniciado"] .kanban-col-header{background:#FFFBEB;}
+.kanban-col[data-col="revisar"] .kanban-col-header{background:#FDF0F5;}
+.kanban-col[data-col="finalizado"] .kanban-col-header{background:var(--sefaz-pale);}
+
+/* ══════════════════════════════
+TASK CARD
+══════════════════════════════ */
+.task-card{
+border-radius:8px;
+border:1px solid var(--borda);
+padding:8px 10px;
+background:#fff;
+cursor:grab;transition:.15s;
+position:relative;
+box-shadow:0 1px 4px rgba(45,27,78,.06);
+}
+.task-card:hover{
+box-shadow:var(--shadow);
+transform:translateY(-1px);
+border-color:var(--lilac);
+}
+.task-card.dragging{opacity:.5;transform:rotate(2deg);box-shadow:var(--shadow-lg);}
+.task-card-top{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:5px;}
+.task-card-title{font-size:12px;font-weight:500;color:var(--texto);line-height:1.4;margin-bottom:6px;}
+.task-card-bottom{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+
+/* Tag de matéria */
+.tag{
+font-size:10px;font-weight:700;
+padding:2px 7px;border-radius:20px;
+letter-spacing:.2px;white-space:nowrap;
+}
+.tag-mpes{background:var(--mpes-light);color:var(--grape);}
+.tag-sefaz{background:var(--sefaz-light);color:var(--sefaz-dark);}
+.tag-imp-alta {background:#FDE8F0;color:#9B1C4A;}
+.tag-imp-media{background:#FEF3C7;color:#92400E;}
+.tag-imp-baixa{background:#D4EDE7;color:#0D4C3A;}
+
+.task-select,.status-select{
+font-family:'DM Sans',sans-serif;font-size:10px;
+border:1px solid var(--borda);border-radius:5px;
+padding:2px 5px;background:#fff;color:var(--texto);cursor:pointer;
+}
+.task-actions{display:flex;gap:4px;margin-left:auto;}
+.task-btn{
+border:none;background:none;cursor:pointer;
+font-size:12px;padding:2px 4px;border-radius:4px;
+color:var(--texto-leve);transition:.15s;
+}
+.task-btn:hover{background:var(--lilac-light);}
+
+/* ══════════════════════════════
+ADD BUTTON
+══════════════════════════════ */
+.btn-add-topic{
+font-family:'Outfit',sans-serif;font-size:12px;font-weight:600;
+padding:7px 16px;border-radius:8px;
+border:2px dashed var(--lilac);
+background:none;color:var(--texto-leve);
+cursor:pointer;width:100%;transition:.2s;margin-top:8px;
+}
+.btn-add-topic:hover{
+border-color:var(--violet);color:var(--violet);
+background:var(--lilac-pale);
+}
+
+/* ══════════════════════════════
+MODAL
+══════════════════════════════ */
+.modal-overlay{
+position:fixed;inset:0;
+background:rgba(45,27,78,.45);
+z-index:999;display:none;
+align-items:center;justify-content:center;
+backdrop-filter:blur(4px);
+}
+.modal-overlay.open{display:flex;}
+.modal{
+background:#fff;border-radius:var(--radius-lg);
+padding:28px;width:min(520px,95vw);
+box-shadow:var(--shadow-lg);
+animation:popIn .2s ease;
+border-top:4px solid var(--violet);
+}
+@keyframes popIn{from{transform:scale(.92);opacity:0;}to{transform:scale(1);opacity:1;}}
+.modal h3{font-size:17px;font-weight:800;margin-bottom:18px;color:var(--plum);}
+.modal label{font-size:12px;font-weight:600;color:var(--texto-leve);display:block;margin-bottom:4px;margin-top:12px;}
+.modal input,.modal select,.modal textarea{
+width:100%;font-family:'DM Sans',sans-serif;font-size:13px;
+padding:8px 12px;border:2px solid var(--borda);border-radius:8px;
+color:var(--texto);background:#fff;outline:none;transition:.2s;
+}
+.modal input:focus,.modal select:focus,.modal textarea:focus{border-color:var(--violet);}
+.modal textarea{resize:vertical;min-height:60px;}
+.modal-actions{display:flex;gap:10px;margin-top:20px;justify-content:flex-end;}
+
+.btn{
+font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;
+padding:8px 20px;border-radius:8px;border:none;cursor:pointer;transition:.2s;
+}
+.btn-primary{background:var(--plum);color:#fff;}
+.btn-primary:hover{background:var(--grape);}
+.btn-danger{background:#9B1C4A;color:#fff;}
+.btn-danger:hover{background:#7B1238;}
+.btn-ghost{background:var(--lilac-light);color:var(--texto-med);}
+.btn-ghost:hover{background:var(--lilac);color:var(--plum);}
+
+/* ══════════════════════════════
+MATÉRIAS TAB
+══════════════════════════════ */
+.materias-grid{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(320px,1fr));
+gap:16px;
+}
+.materia-card{
+background:#fff;
+border-radius:var(--radius-lg);
+border:2px solid var(--borda);
+overflow:hidden;
+transition:box-shadow .2s;
+}
+.materia-card:hover{box-shadow:var(--shadow);}
+.materia-card-header{
+padding:14px 16px;
+display:flex;align-items:center;gap:10px;
+}
+.materia-card-icon{
+width:36px;height:36px;border-radius:8px;
+display:flex;align-items:center;justify-content:center;
+font-size:16px;flex-shrink:0;
+}
+.materia-card-info h4{font-size:13px;font-weight:700;color:var(--texto);}
+.materia-card-info p{font-size:11px;color:var(--texto-leve);}
+.materia-card-pts{margin-left:auto;text-align:right;}
+.materia-card-pts .pts-val{font-size:20px;font-weight:800;}
+.materia-card-pts .pts-lbl{font-size:10px;color:var(--texto-leve);}
+.materia-topics{padding:0 14px 14px;}
+.topic-row{
+display:flex;align-items:center;gap:8px;
+padding:6px 0;border-bottom:1px solid var(--lilac-pale);
+font-size:12px;color:var(--texto);
+}
+.topic-row:last-child{border-bottom:none;}
+.topic-imp{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+
+/* Filtro de concurso nas matérias */
+.concurso-filter{
+display:flex;gap:8px;margin-bottom:16px;
+}
+.cf-btn{
+font-family:'Outfit',sans-serif;
+font-size:12px;font-weight:700;
+padding:6px 16px;border-radius:20px;
+border:2px solid var(--borda);
+background:#fff;color:var(--texto-leve);
+cursor:pointer;transition:.2s;
+}
+.cf-btn.ativo-mpes{background:var(--grape);color:#fff;border-color:var(--grape);}
+.cf-btn.ativo-sefaz{background:var(--sefaz-dark);color:#fff;border-color:var(--sefaz-dark);}
+.cf-btn.ativo-all{background:var(--plum);color:#fff;border-color:var(--plum);}
+
+/* ══════════════════════════════
+STATS
+══════════════════════════════ */
+.stats-grid{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+gap:14px;margin-bottom:24px;
+}
+.stat-card{
+background:#fff;border-radius:var(--radius-lg);
+border:2px solid var(--borda);padding:18px;text-align:center;
+transition:box-shadow .2s;
+}
+.stat-card:hover{box-shadow:var(--shadow);}
+.stat-val{font-size:32px;font-weight:900;color:var(--plum);}
+.stat-lbl{font-size:11px;color:var(--texto-leve);margin-top:2px;}
+.stat-sub{font-size:12px;color:var(--violet);font-weight:600;margin-top:4px;}
+.stats-materia-grid{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+gap:14px;
+}
+.stat-materia-row{
+background:#fff;border-radius:var(--radius);
+border:1px solid var(--borda);padding:14px 16px;
+}
+.stat-materia-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.stat-materia-name{font-size:13px;font-weight:600;color:var(--texto);}
+.stat-materia-pct{font-size:14px;font-weight:800;}
+.stat-bar{height:6px;background:var(--lilac-light);border-radius:3px;overflow:hidden;}
+.stat-bar-fill{height:100%;border-radius:3px;transition:.5s;}
+.chart-wrap{
+background:#fff;border-radius:var(--radius-lg);
+border:2px solid var(--borda);padding:20px;margin-bottom:20px;
+}
+.chart-title{font-size:14px;font-weight:700;color:var(--plum);margin-bottom:14px;}
+.bar-chart{display:flex;align-items:flex-end;gap:4px;height:100px;}
+.bar-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.bar-fill{width:100%;border-radius:4px 4px 0 0;transition:.5s;min-height:4px;}
+.bar-label{font-size:9px;color:var(--texto-leve);text-align:center;font-weight:600;}
+
+/* Confirm modal */
+.confirm-modal{
+background:#fff;border-radius:var(--radius-lg);
+padding:24px;width:min(360px,95vw);
+text-align:center;box-shadow:var(--shadow-lg);
+border-top:4px solid #9B1C4A;
+}
+.confirm-modal h3{font-size:16px;font-weight:700;margin-bottom:10px;color:var(--plum);}
+.confirm-modal p{font-size:13px;color:var(--texto-leve);margin-bottom:20px;}
+
+/* ══════════════════════════════
+INFO CARDS TOPO
+══════════════════════════════ */
+.intro-strip{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+gap:12px;
+margin-bottom:28px;
+}
+.icard{
+background:#fff;border-radius:var(--radius);
+border:1.5px solid var(--borda);padding:14px 18px;
+box-shadow:var(--shadow);
+}
+.icard .lbl{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--texto-leve);font-weight:700;margin-bottom:3px;}
+.icard .val{font-family:'Outfit',sans-serif;font-size:1.1rem;font-weight:800;color:var(--plum);}
+.icard .sub{font-size:11px;color:var(--texto-leve);margin-top:1px;}
+.icard.mpes-card{border-left:4px solid var(--violet);}
+.icard.sefaz-card{border-left:4px solid var(--sefaz-mid);}
+.icard.prova-card{border-left:4px solid var(--amber);}
+
+/* ══════════════════════════════
+RESPONSIVE
+══════════════════════════════ */
+@media(max-width:900px){
+.days-grid{grid-template-columns:repeat(2,1fr);}
+.kanban-board{grid-template-columns:repeat(2,1fr);}
+.intro-strip{grid-template-columns:repeat(2,1fr);}
+}
+@media(max-width:600px){
+.days-grid{grid-template-columns:1fr;}
+.kanban-board{grid-template-columns:1fr;}
+.topbar{padding:0 14px;}
+.tab-pane{padding:16px 14px 32px;}
+.topbar-logo .badge-sefaz{display:none;}
+}
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--lilac-pale);}
+::-webkit-scrollbar-thumb{background:var(--lilac);border-radius:3px;}
+
+.kanban-col-body.drag-highlight{background:var(--lilac-pale);border-radius:8px;}
+.day-body.drag-highlight{background:var(--lilac-pale);}
+</style>
+
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+<div class="topbar-logo">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="#C4B0E8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+Planner 2026
+<span class="badge-mpes">MPES</span>
+<span class="badge-sefaz">SEFAZ-ES</span>
+</div>
+<div class="topbar-right">
+<div class="motivation" id="motivationText"></div>
+<div class="countdown-pill" id="countdownPill">⏱ Carregando...</div>
+</div>
+</div>
+
+<!-- CALENDAR BAR -->
+<div class="cal-bar">
+<div id="calMonths" class="cal-months"></div>
+<div class="progress-global">
+<span style="font-size:11px;color:var(--texto-leve);font-weight:600;">Progresso geral</span>
+<div class="progress-global-bar"><div class="progress-global-fill" id="globalFill" style="width:0%"></div></div>
+<div class="progress-global-label" id="globalPct">0%</div>
+</div>
+</div>
+
+<!-- TABS NAV -->
+<div class="tabs-nav">
+<button class="tab-btn active" onclick="switchTab('planner')">📅 Planejamento Semanal</button>
+<button class="tab-btn" onclick="switchTab('materias')">📚 Matérias</button>
+<button class="tab-btn" onclick="switchTab('stats')">📊 Estatísticas</button>
+</div>
+
+<!-- TAB: PLANNER -->
+<div class="tab-pane active" id="tab-planner">
+<div class="intro-strip">
+<div class="icard mpes-card">
+<div class="lbl">Concurso MPES</div>
+<div class="val">Agente de Apoio</div>
+<div class="sub">Banca: FGV · Nível Médio</div>
+</div>
+<div class="icard prova-card">
+<div class="lbl">Data da Prova MPES</div>
+<div class="val">31/05/2026</div>
+<div class="sub">Tarde · 15h00 – 19h30</div>
+</div>
+<div class="icard sefaz-card">
+<div class="lbl">Concurso SEFAZ-ES</div>
+<div class="val">Em paralelo</div>
+<div class="sub">Tributário · Contabilidade</div>
+</div>
+<div class="icard">
+<div class="lbl">Início dos estudos</div>
+<div class="val">25/03/2026</div>
+<div class="sub">Quarta-feira</div>
+</div>
+<div class="icard">
+<div class="lbl">Período total</div>
+<div class="val" id="diasRestantes">—</div>
+<div class="sub">dias de preparação</div>
+</div>
+</div>
+<div class="week-tabs-wrap" id="weekTabs"></div>
+<div id="weekPanes"></div>
+</div>
+
+<!-- TAB: MATÉRIAS -->
+<div class="tab-pane" id="tab-materias">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+<h2 style="font-size:20px;font-weight:800;color:var(--plum);">Matérias & Conteúdos</h2>
+</div>
+<div class="concurso-filter">
+<button class="cf-btn ativo-all" onclick="filterMaterias('all',this)">Todas</button>
+<button class="cf-btn" onclick="filterMaterias('mpes',this)">🟣 MPES</button>
+<button class="cf-btn" onclick="filterMaterias('sefaz',this)">🟢 SEFAZ-ES</button>
+</div>
+<div class="materias-grid" id="materiasGrid"></div>
+</div>
+
+<!-- TAB: STATS -->
+<div class="tab-pane" id="tab-stats">
+<h2 style="font-size:20px;font-weight:800;color:var(--plum);margin-bottom:18px;">Estatísticas de Progresso</h2>
+<div class="stats-grid" id="statsGrid"></div>
+<div class="chart-wrap">
+<div class="chart-title">Progresso por Semana</div>
+<div class="bar-chart" id="weeklyChart"></div>
+</div>
+<div style="font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;color:var(--plum);margin-bottom:12px;">Por Matéria</div>
+<div class="stats-materia-grid" id="statsMateriaGrid"></div>
+</div>
+
+<!-- MODAL EDITAR -->
+<div class="modal-overlay" id="editModal">
+<div class="modal">
+<h3 id="editModalTitle">Editar Tópico</h3>
+<label>Título do Tópico</label>
+<input type="text" id="editTitle" placeholder="Ex: ICMS – Fato Gerador"/>
+<label>Matéria</label>
+<select id="editMateria"></select>
+<label>Importância</label>
+<select id="editImportancia">
+<option value="alta">🔴 Alta</option>
+<option value="media">🟡 Média</option>
+<option value="baixa">🟢 Baixa</option>
+</select>
+<label>Como estudar</label>
+<select id="editMetodo">
+<option value="">— Selecione —</option>
+<option value="video">🎬 Vídeo</option>
+<option value="questoes">📝 Questões</option>
+<option value="leitura">📖 Leitura</option>
+</select>
+<label>Status</label>
+<select id="editStatus">
+<option value="proximo">📋 Próximo</option>
+<option value="iniciado">🔄 Iniciado</option>
+<option value="revisar">🔍 Revisar</option>
+<option value="finalizado">✅ Finalizado</option>
+</select>
+<label>Semana</label>
+<select id="editSemana"></select>
+<label>Dia da Semana</label>
+<select id="editDia">
+<option value="0">Quarta-feira</option>
+<option value="1">Quinta-feira</option>
+<option value="2">Sexta-feira</option>
+<option value="3">Sábado</option>
+<option value="4">Domingo</option>
+<option value="5">Segunda-feira</option>
+<option value="6">Terça-feira</option>
+</select>
+<label>Horas estimadas</label>
+<input type="number" id="editHoras" min="0.5" max="4" step="0.5" value="1"/>
+<div class="modal-actions">
+<button class="btn btn-ghost" onclick="closeEditModal()">Cancelar</button>
+<button class="btn btn-primary" onclick="saveEdit()">Salvar</button>
+</div>
+</div>
+</div>
+
+<!-- MODAL CONFIRMAR EXCLUSÃO -->
+<div class="modal-overlay" id="confirmModal">
+<div class="confirm-modal">
+<h3>⚠️ Excluir Tópico?</h3>
+<p>Tem certeza que deseja excluir este tópico? Esta ação não pode ser desfeita.</p>
+<div style="display:flex;gap:10px;justify-content:center;">
+<button class="btn btn-ghost" onclick="closeConfirmModal()">Cancelar</button>
+<button class="btn btn-danger" onclick="confirmDelete()">Excluir</button>
+</div>
+</div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// CONFIGURAÇÃO PRINCIPAL
+// Início: 25/03/2026 (Qua). Prova MPES: 31/05/2026 (Dom)
+// Último dia de estudo: 30/05/2026 (Sáb) = 66 dias = ~10 semanas
+// ═══════════════════════════════════════════════════════════════
+
+const DAYS = ['Quarta','Quinta','Sexta','Sábado','Domingo','Segunda','Terça'];
+const START_DATE = new Date(2026, 2, 25);
+const PROVA_DATE = new Date(2026, 4, 31);
+const TOTAL_WEEKS = 10;
+
+const MOTIVATIONS = [
+'"A disciplina é a ponte entre metas e realizações." – Jim Rohn',
+'"Sucesso é a soma de pequenos esforços repetidos dia após dia."',
+'"Cada página estudada é um passo mais perto da aprovação."',
+'"Foque no processo. Os resultados virão."',
+'"A aprovação pertence a quem não desiste nos momentos difíceis."',
+'"Estude hoje o que outros evitam. Amanhã você será diferente."',
+'"Não conte os dias. Faça os dias contarem." – Muhammad Ali',
+'"MPES + SEFAZ: dupla jornada, dupla vitória. Vai lá!"',
+'"O sucesso não é acidente. É trabalho, perseverança e aprendizado."',
+'"Você já passou do mais difícil: começar."',
+];
+
+const MATERIAS_DEF = [
+{id:'lp', nome:'Língua Portuguesa', concurso:'mpes', pts:10, cor:'#5B2D8E', bg:'#F0EAF8', emoji:'📝',
+topicos:[
+{t:'Interpretação e compreensão de texto',imp:'alta'},
+{t:'Coesão e coerência textual',imp:'alta'},
+{t:'Concordância verbal e nominal',imp:'alta'},
+{t:'Regência verbal e nominal',imp:'alta'},
+{t:'Reescrita e equivalência de frases',imp:'alta'},
+{t:'Semântica: sinonímia, antonímia, polissemia',imp:'alta'},
+{t:'Ortografia oficial vigente',imp:'media'},
+{t:'Pontuação e crase',imp:'media'},
+{t:'Vozes verbais: ativa, passiva, reflexiva',imp:'media'},
+{t:'Figuras de linguagem',imp:'baixa'},
+{t:'Funções da linguagem',imp:'baixa'},
+{t:'Morfologia: classes de palavras',imp:'baixa'},
+]},
+{id:'rl', nome:'Raciocínio Lógico-Matemático', concurso:'mpes', pts:5, cor:'#7C3DAA', bg:'#F3EAF8', emoji:'🧮',
+topicos:[
+{t:'Proposições lógicas e tabela-verdade',imp:'alta'},
+{t:'Conectivos: negação, conjunção, disjunção',imp:'alta'},
+{t:'Condicional e bicondicional',imp:'alta'},
+{t:'Estruturas lógicas e validade de argumento',imp:'alta'},
+{t:'Proporcionalidade e regra de três',imp:'alta'},
+{t:'Porcentagem e juros simples',imp:'media'},
+{t:'Geometria básica: área, perímetro, volume',imp:'media'},
+{t:'Problemas de contagem',imp:'baixa'},
+{t:'MMC, MDC e operações numéricas',imp:'baixa'},
+]},
+{id:'leg', nome:'Legislação e Ética MPES', concurso:'mpes', pts:5, cor:'#6A1B9A', bg:'#EDE7F6', emoji:'⚖️',
+topicos:[
+{t:'LC nº 95/1997 – Lei Orgânica do MPES',imp:'alta'},
+{t:'Constituição ES – capítulo do MP',imp:'alta'},
+{t:'LGPD – Lei 13.709/2018',imp:'alta'},
+{t:'Código de Ética do servidor MPES',imp:'alta'},
+{t:'Regimento Interno do MPES',imp:'media'},
+{t:'Planejamento Estratégico MPES',imp:'baixa'},
+{t:'Política de sustentabilidade MPES',imp:'baixa'},
+]},
+{id:'dc', nome:'Direito Constitucional', concurso:'mpes', pts:11, cor:'#4527A0', bg:'#EDE7F6', emoji:'🏛️',
+topicos:[
+{t:'Princípios fundamentais da República (art. 1º–4º)',imp:'alta'},
+{t:'Direitos e garantias fundamentais (art. 5º)',imp:'alta'},
+{t:'Adm. Pública na CF: princípios, cargos, concurso (art. 37-41)',imp:'alta'},
+{t:'Ministério Público na CF (art. 127-130)',imp:'alta'},
+{t:'Separação dos poderes',imp:'alta'},
+{t:'Organização do Estado: União, Estados, Municípios',imp:'alta'},
+{t:'Constituição do Espírito Santo',imp:'media'},
+{t:'Direitos sociais (art. 6º–11)',imp:'media'},
+{t:'Processo legislativo e espécies normativas',imp:'baixa'},
+{t:'Ordem econômica e financeira',imp:'baixa'},
+]},
+{id:'da', nome:'Direito Administrativo', concurso:'mpes', pts:11, cor:'#283593', bg:'#E8EAF6', emoji:'📋',
+topicos:[
+{t:'Princípios da Adm. Pública: LIMPE e outros',imp:'alta'},
+{t:'Atos administrativos: requisitos, atributos, vícios',imp:'alta'},
+{t:'Licitações – Lei 14.133/2021: modalidades e fases',imp:'alta'},
+{t:'Dispensa e inexigibilidade de licitação',imp:'alta'},
+{t:'Contratos administrativos',imp:'alta'},
+{t:'Servidores – LC 46/1994 (ES)',imp:'alta'},
+{t:'Improbidade administrativa – Lei 8.429/1992',imp:'alta'},
+{t:'Poderes administrativos',imp:'media'},
+{t:'Processo administrativo – Lei 9.784/1999',imp:'media'},
+{t:'Bens públicos',imp:'baixa'},
+{t:'Controle da Administração',imp:'baixa'},
+{t:'Responsabilidade civil do Estado',imp:'baixa'},
+]},
+{id:'adm', nome:'Noções de Administração Pública', concurso:'mpes', pts:11, cor:'#1565C0', bg:'#E3F2FD', emoji:'🏢',
+topicos:[
+{t:'Organização da Adm. Pública: direta e indireta',imp:'alta'},
+{t:'Gestão de documentos e ciclo de vida (SEI)',imp:'alta'},
+{t:'Redação oficial: Manual da Presidência (ofício, memo)',imp:'alta'},
+{t:'Atendimento ao público: qualidade e acessibilidade',imp:'alta'},
+{t:'Ética no serviço público: Lei 8.027/1990; Dec. 1.171/1994',imp:'alta'},
+{t:'Noções de arquivo: protocolo e tramitação',imp:'media'},
+{t:'Planejamento estratégico: missão, visão, SWOT',imp:'media'},
+{t:'Comunicação organizacional',imp:'baixa'},
+{t:'Noções de orçamento público: LOA, LDO, PPA',imp:'baixa'},
+]},
+{id:'red', nome:'Redação Dissertativo-Argumentativa', concurso:'mpes', pts:20, cor:'#880E4F', bg:'#FCE4EC', emoji:'✍️',
+topicos:[
+{t:'Estrutura dissertativa: introdução, dev., conclusão',imp:'alta'},
+{t:'Desenvolvimento de tese e argumentação',imp:'alta'},
+{t:'Norma culta e adequação vocabular',imp:'alta'},
+{t:'Coesão: conectivos e progressão temática',imp:'alta'},
+{t:'Extensão: 20 a 30 linhas (regra eliminatória)',imp:'alta'},
+{t:'Prática: 1 redação/semana (temas atuais)',imp:'alta'},
+{t:'Proposta de intervenção ou reflexão final',imp:'media'},
+]},
+{id:'atu', nome:'Atualidades', concurso:'mpes', pts:10, cor:'#E65100', bg:'#FBE9E7', emoji:'📰',
+topicos:[
+{t:'Política nacional e estadual (ES)',imp:'alta'},
+{t:'Economia: inflação, taxa de juros, IPCA',imp:'alta'},
+{t:'Segurança pública e justiça',imp:'alta'},
+{t:'Meio ambiente: pautas do ES e Brasil',imp:'media'},
+{t:'Saúde pública',imp:'media'},
+{t:'Tecnologia e inovação',imp:'media'},
+{t:'Direitos humanos e cidadania',imp:'baixa'},
+]},
+{id:'tri', nome:'Direito Tributário', concurso:'sefaz', pts:30, cor:'#0D5C38', bg:'#D4EDE7', emoji:'📜',
+topicos:[
+{t:'Sistema Tributário Nacional na CF/88 (art. 145-162)',imp:'alta'},
+{t:'Princípios tributários: legalidade, anterioridade, irretroatividade',imp:'alta'},
+{t:'CTN – conceito de tributo e espécies tributárias',imp:'alta'},
+{t:'Fato gerador e obrigação tributária',imp:'alta'},
+{t:'Lançamento tributário: modalidades',imp:'alta'},
+{t:'Crédito tributário: constituição e extinção',imp:'alta'},
+{t:'Suspensão e exclusão do crédito tributário',imp:'alta'},
+{t:'Responsabilidade tributária',imp:'alta'},
+{t:'Decadência e prescrição tributária',imp:'alta'},
+{t:'Imunidades tributárias',imp:'media'},
+{t:'Garantias e privilégios do crédito tributário',imp:'media'},
+{t:'Administração tributária: fiscalização',imp:'media'},
+{t:'Simples Nacional – LC 123/2006',imp:'baixa'},
+{t:'Domicílio tributário',imp:'baixa'},
+]},
+{id:'icms', nome:'Legislação Tributária ES (ICMS)', concurso:'sefaz', pts:30, cor:'#1B5E20', bg:'#E8F5E9', emoji:'⚖️',
+topicos:[
+{t:'ICMS: fato gerador, sujeito passivo',imp:'alta'},
+{t:'Base de cálculo e alíquotas do ICMS/ES',imp:'alta'},
+{t:'Não-cumulatividade do ICMS',imp:'alta'},
+{t:'Substituição tributária: ST para frente e para trás',imp:'alta'},
+{t:'Não-incidência e isenções ICMS/ES',imp:'alta'},
+{t:'Crédito de ICMS: aproveitamento e estorno',imp:'alta'},
+{t:'Obrigações acessórias e documentos fiscais (NF-e)',imp:'media'},
+{t:'Apuração e escrituração do ICMS (EFD)',imp:'media'},
+{t:'ITCMD – Lei Estadual',imp:'media'},
+{t:'IPVA – Lei Estadual',imp:'media'},
+{t:'Processo administrativo tributário ES',imp:'baixa'},
+{t:'Conselho Estadual de Recursos Fiscais',imp:'baixa'},
+]},
+{id:'cont', nome:'Contabilidade Geral', concurso:'sefaz', pts:20, cor:'#4A148C', bg:'#F3E5F5', emoji:'📊',
+topicos:[
+{t:'Patrimônio: ativo, passivo e patrimônio líquido',imp:'alta'},
+{t:'Plano de Contas: estrutura e função',imp:'alta'},
+{t:'Lançamentos contábeis: débito, crédito, partida dobrada',imp:'alta'},
+{t:'Balanço Patrimonial: estrutura e classificação',imp:'alta'},
+{t:'Demonstração do Resultado do Exercício (DRE)',imp:'alta'},
+{t:'Regime de competência vs. caixa',imp:'alta'},
+{t:'Receitas e despesas: reconhecimento',imp:'media'},
+{t:'Estoques – CPC 16',imp:'media'},
+{t:'Fluxo de Caixa – CPC 03',imp:'media'},
+{t:'CPC 00 – Estrutura Conceitual',imp:'baixa'},
+{t:'Conciliação bancária',imp:'baixa'},
+]},
+{id:'cadv', nome:'Contabilidade Avançada', concurso:'sefaz', pts:15, cor:'#6A1B9A', bg:'#F3E5F5', emoji:'🏢',
+topicos:[
+{t:'Demonstrações Contábeis – CPC 26',imp:'alta'},
+{t:'Ativo Imobilizado – CPC 27: reconhecimento e depreciação',imp:'alta'},
+{t:'Provisões e Contingências – CPC 25',imp:'alta'},
+{t:'Equivalência Patrimonial – CPC 18',imp:'alta'},
+{t:'Combinações de Negócios – CPC 15',imp:'media'},
+{t:'Instrumentos Financeiros – CPC 38/39/40',imp:'media'},
+{t:'Redução ao Valor Recuperável – CPC 01',imp:'media'},
+{t:'Arrendamento Mercantil – CPC 06',imp:'baixa'},
+{t:'Consolidação de Balanços',imp:'baixa'},
+]},
+{id:'custos', nome:'Contabilidade de Custos', concurso:'sefaz', pts:10, cor:'#BF360C', bg:'#FBE9E7', emoji:'📉',
+topicos:[
+{t:'Custeio por absorção: rateio e apuração',imp:'alta'},
+{t:'Custeio variável: margem de contribuição',imp:'alta'},
+{t:'Análise CVL e Ponto de Equilíbrio',imp:'alta'},
+{t:'Custeio ABC – Baseado em Atividades',imp:'media'},
+{t:'Departamentalização de custos',imp:'media'},
+{t:'Orçamento empresarial',imp:'baixa'},
+]},
+{id:'audt', nome:'Auditoria Tributária', concurso:'sefaz', pts:10, cor:'#AD1457', bg:'#FCE4EC', emoji:'🔎',
+topicos:[
+{t:'Procedimentos e técnicas de auditoria',imp:'alta'},
+{t:'Auditoria na EFD e NF-e',imp:'alta'},
+{t:'Identificação de fraudes na escrita contábil',imp:'alta'},
+{t:'Planejamento da auditoria',imp:'media'},
+{t:'Evidências e documentação',imp:'media'},
+{t:'NBC TA 200 – responsabilidade do auditor',imp:'baixa'},
+]},
+{id:'ti', nome:'Tecnologia da Informação (SPED)', concurso:'sefaz', pts:10, cor:'#00695C', bg:'#E0F2F1', emoji:'💻',
+topicos:[
+{t:'SPED – EFD ICMS/IPI: registros e blocos',imp:'alta'},
+{t:'NF-e, CT-e, XML e DANFE',imp:'alta'},
+{t:'Registros EFD: C100, C170, Blocos E, H',imp:'alta'},
+{t:'LGPD – Lei 13.709/2018 aplicada ao fisco',imp:'media'},
+{t:'Assinatura e certificação digital',imp:'media'},
+{t:'SQL básico: consultas e filtros',imp:'baixa'},
+{t:'Governança de TI – COBIT 5',imp:'baixa'},
+]},
+];
+
+function buildSchedule(){
+const impOrd = {alta:0,media:1,baixa:2};
+const matPts = {};
+MATERIAS_DEF.forEach(m => matPts[m.id] = m.pts);
+
+let mpesList = [];
+let sefazList = [];
+
+MATERIAS_DEF.forEach(m => {
+const sorted = [...m.topicos].sort((a,b) => impOrd[a.imp] - impOrd[b.imp]);
+sorted.forEach((t,i) => {
+const obj = {
+id: m.id+'_'+i+'_'+Math.random().toString(36).slice(2,8),
+titulo: t.t,
+materia: m.id,
+concurso: m.concurso,
+importancia: t.imp,
+metodo: '',
+status: 'proximo',
+horas: t.imp==='alta'?1.5:t.imp==='media'?1:0.5,
+semana: 0, dia: 0,
+};
+if(m.concurso === 'mpes') mpesList.push(obj);
+else sefazList.push(obj);
+});
+});
+
+const sortFn = (a,b) => {
+const pa = matPts[a.materia], pb = matPts[b.materia];
+if(pb !== pa) return pb - pa;
+return impOrd[a.importancia] - impOrd[b.importancia];
+};
+mpesList.sort(sortFn);
+sefazList.sort(sortFn);
+
+const schedule = Array.from({length:TOTAL_WEEKS}, () => Array.from({length:7}, () => []));
+
+let mI = 0, sI = 0;
+
+for(let w = 0; w < TOTAL_WEEKS; w++){
+for(let d = 0; d < 7; d++){
+const slotDate = new Date(START_DATE.getFullYear(), START_DATE.getMonth(), START_DATE.getDate() + w*7 + d);
+const lastDay = new Date(2026, 4, 30);
+if(slotDate > lastDay) break;
+
+if(mI < mpesList.length){
+const t = {...mpesList[mI++]};
+t.semana = w; t.dia = d;
+t.id = t.materia+'_'+w+'_'+d+'_m_'+Math.random().toString(36).slice(2,7);
+schedule[w][d].push(t);
+}
+if(sI < sefazList.length){
+const t = {...sefazList[sI++]};
+t.semana = w; t.dia = d;
+t.id = t.materia+'_'+w+'_'+d+'_s_'+Math.random().toString(36).slice(2,7);
+schedule[w][d].push(t);
+}
+}
+}
+
+while(mI < mpesList.length){
+const t = {...mpesList[mI++]};
+t.semana=TOTAL_WEEKS-1; t.dia=6;
+t.id=t.materia+'_ov_'+Math.random().toString(36).slice(2,8);
+schedule[TOTAL_WEEKS-1][6].push(t);
+}
+while(sI < sefazList.length){
+const t = {...sefazList[sI++]};
+t.semana=TOTAL_WEEKS-1; t.dia=6;
+t.id=t.materia+'_ov_'+Math.random().toString(36).slice(2,8);
+schedule[TOTAL_WEEKS-1][6].push(t);
+}
+
+return schedule;
+}
+
+let schedule;
+let editingId = null;
+let deletingId = null;
+let editingIsNew = false;
+let activeWeek = 0;
+let activeView = 'day';
+let materiasFilter = 'all';
+
+const STORAGE_KEY = 'mpes_sefaz_planner_v1';
+
+function loadState(){ try{ const s=localStorage.getItem(STORAGE_KEY); if(s) return JSON.parse(s); }catch(e){} return null; }
+function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(schedule)); }
+function getAllTopics(){ return schedule.flat(2); }
+function findTopic(id){ for(let w=0;w<schedule.length;w++) for(let d=0;d<7;d++) for(let t of schedule[w][d]) if(t.id===id) return {topic:t,w,d}; return null; }
+function removeTopic(id){ for(let w=0;w<schedule.length;w++) for(let d=0;d<7;d++){ const i=schedule[w][d].findIndex(t=>t.id===id); if(i>=0){schedule[w][d].splice(i,1);return;} } }
+function getMateria(id){ return MATERIAS_DEF.find(m=>m.id===id)||{nome:id,cor:'#666',bg:'#eee',emoji:'📌',concurso:'mpes'}; }
+
+function init(){
+const saved = loadState();
+if(saved) schedule = saved;
+else schedule = buildSchedule();
+
+const hoje = new Date();
+const diff = Math.max(0, Math.ceil((PROVA_DATE - hoje) / 86400000));
+document.getElementById('diasRestantes').textContent = diff;
+
+renderMotivation();
+renderCountdown();
+renderCalendar();
+renderWeekTabs();
+renderMaterias();
+renderStats();
+populateEditSelects();
+
+setInterval(renderCountdown, 60000);
+setInterval(() => {
+document.getElementById('motivationText').textContent = MOTIVATIONS[Math.floor(Math.random()*MOTIVATIONS.length)];
+}, 30000);
+}
+
+function renderMotivation(){
+document.getElementById('motivationText').textContent = MOTIVATIONS[Math.floor(Math.random()*MOTIVATIONS.length)];
+}
+function renderCountdown(){
+const diff = PROVA_DATE - new Date();
+if(diff<=0){ document.getElementById('countdownPill').textContent='⏱ Prova encerrada!'; return; }
+const days = Math.floor(diff/86400000);
+document.getElementById('countdownPill').textContent = `⏱ ${days} dias para a prova MPES`;
+}
+
+function renderCalendar(){
+const wrap = document.getElementById('calMonths');
+wrap.innerHTML = '';
+const monthNames = ['Jan','Fev','Mar','Abr','Mai','Jun'];
+const byMonth = {};
+
+for(let w=0; w<TOTAL_WEEKS; w++){
+const d = new Date(START_DATE.getFullYear(), START_DATE.getMonth(), START_DATE.getDate()+w*7);
+const mk = d.getFullYear()+'-'+d.getMonth();
+if(!byMonth[mk]) byMonth[mk] = {label:monthNames[d.getMonth()], weeks:[]};
+byMonth[mk].weeks.push(w);
+}
+
+const today = new Date();
+const todayClean = new Date(today.getFullYear(),today.getMonth(),today.getDate());
+const startClean = new Date(START_DATE.getFullYear(),START_DATE.getMonth(),START_DATE.getDate());
+const currentWeek = Math.max(0, Math.min(TOTAL_WEEKS-1, Math.floor((todayClean-startClean)/604800000)));
+
+Object.values(byMonth).forEach(mo => {
+const div = document.createElement('div');
+div.className = 'cal-month';
+div.innerHTML = `<div class="cal-month-label">${mo.label}</div><div class="cal-weeks">${
+mo.weeks.map(w => {
+const topics = schedule[w].flat();
+const done = topics.filter(t=>t.status==='finalizado').length;
+const total = topics.length;
+const cls = w===currentWeek?'active':done===total&&total>0?'done':done>0?'partial':'';
+return `<div class="cal-week ${cls}" title="Sem ${w+1}: ${done}/${total}" onclick="jumpToWeek(${w})"></div>`;
+}).join('')
+}</div>`;
+wrap.appendChild(div);
+});
+
+const all = getAllTopics();
+const done = all.filter(t=>t.status==='finalizado').length;
+const pct = all.length ? Math.round(done/all.length*100) : 0;
+document.getElementById('globalFill').style.width = pct+'%';
+document.getElementById('globalPct').textContent = pct+'%';
+}
+
+function jumpToWeek(w){
+switchTab('planner');
+setTimeout(() => {
+activeWeek = w;
+renderWeekTabs();
+const tab = document.querySelector(`.week-tab[data-w="${w}"]`);
+if(tab) tab.scrollIntoView({behavior:'smooth',block:'nearest'});
+}, 80);
+}
+
+function renderWeekTabs(){
+const tabsWrap = document.getElementById('weekTabs');
+const panesWrap = document.getElementById('weekPanes');
+tabsWrap.innerHTML = '';
+panesWrap.innerHTML = '';
+
+let vt = document.querySelector('.view-toggle');
+if(!vt){
+vt = document.createElement('div');
+vt.className = 'view-toggle';
+tabsWrap.parentNode.insertBefore(vt, tabsWrap);
+}
+vt.innerHTML = `
+<button class="view-btn ${activeView==='day'?'active':''}" onclick="setView('day')">📅 Dias da Semana</button>
+<button class="view-btn ${activeView==='kanban'?'active':''}" onclick="setView('kanban')">🗂 Kanban</button>
+`;
+
+const today = new Date();
+const todayClean = new Date(today.getFullYear(),today.getMonth(),today.getDate());
+const startClean = new Date(START_DATE.getFullYear(),START_DATE.getMonth(),START_DATE.getDate());
+const cw = Math.max(0, Math.min(TOTAL_WEEKS-1, Math.floor((todayClean-startClean)/604800000)));
+if(activeWeek === 0 && cw > 0) activeWeek = cw;
+
+for(let w=0; w<TOTAL_WEEKS; w++){
+const d = new Date(START_DATE.getFullYear(), START_DATE.getMonth(), START_DATE.getDate()+w*7);
+const topics = schedule[w].flat();
+const done = topics.filter(t=>t.status==='finalizado').length;
+const isDone = done===topics.length && topics.length>0;
+
+const tab = document.createElement('button');
+tab.className = `week-tab${w===activeWeek?' active':''}${isDone?' done':''}`;
+tab.dataset.w = w;
+tab.textContent = `Sem ${w+1}`;
+tab.title = `${d.toLocaleDateString('pt-BR')} • ${done}/${topics.length} finalizados`;
+tab.onclick = () => { activeWeek=w; renderWeekContent(); setActiveWeekTab(w); };
+tabsWrap.appendChild(tab);
+
+const pane = document.createElement('div');
+pane.className = `week-pane${w===activeWeek?' active':''}`;
+pane.id = `week-pane-${w}`;
+panesWrap.appendChild(pane);
+}
+renderWeekContent();
+}
+
+function setActiveWeekTab(w){
+document.querySelectorAll('.week-tab').forEach(t => t.classList.toggle('active', parseInt(t.dataset.w)===w));
+document.querySelectorAll('.week-pane').forEach(p => p.classList.toggle('active', p.id===`week-pane-${w}`));
+}
+function setView(v){
+activeView = v;
+document.querySelectorAll('.view-btn').forEach(b => b.classList.toggle('active', b.textContent.includes(v==='day'?'Dias':'Kanban')));
+renderWeekContent();
+}
+
+function renderWeekContent(){
+const pane = document.getElementById(`week-pane-${activeWeek}`);
+if(!pane) return;
+
+const wStart = new Date(START_DATE.getFullYear(), START_DATE.getMonth(), START_DATE.getDate()+activeWeek*7);
+const wEnd = new Date(START_DATE.getFullYear(), START_DATE.getMonth(), START_DATE.getDate()+activeWeek*7+6);
+const topics = schedule[activeWeek].flat();
+const done = topics.filter(t=>t.status==='finalizado').length;
+const hTotal = topics.reduce((s,t)=>s+t.horas,0);
+const mpesCnt = topics.filter(t=>getMateria(t.materia).concurso==='mpes').length;
+const sefazCnt = topics.filter(t=>getMateria(t.materia).concurso==='sefaz').length;
+
+pane.innerHTML = `
+<div class="week-header">
+<div class="week-title">Semana ${activeWeek+1}</div>
+<div class="week-sub">${wStart.toLocaleDateString('pt-BR')} – ${wEnd.toLocaleDateString('pt-BR')}</div>
+<div style="display:flex;gap:6px;align-items:center;">
+<span class="tag tag-mpes">🟣 MPES: ${mpesCnt}</span>
+<span class="tag tag-sefaz">🟢 SEFAZ: ${sefazCnt}</span>
+</div>
+<div class="week-stats">
+<div class="week-stat"><div class="week-stat-n">${topics.length}</div><div class="week-stat-l">tópicos</div></div>
+<div class="week-stat"><div class="week-stat-n">${done}</div><div class="week-stat-l">prontos</div></div>
+<div class="week-stat"><div class="week-stat-n">${hTotal.toFixed(1)}h</div><div class="week-stat-l">planejadas</div></div>
+</div>
+<button class="btn btn-ghost" style="font-size:12px;padding:6px 12px;" onclick="openAddModal(${activeWeek})">+ Tópico</button>
+</div>
+<div id="week-view-${activeWeek}"></div>
+`;
+
+if(activeView==='day') renderDayView(activeWeek);
+else renderKanbanView(activeWeek);
+}
+
+function renderDayView(w){
+const wrap = document.getElementById(`week-view-${w}`);
+const grid = document.createElement('div');
+grid.className = 'days-grid';
+
+for(let d=0; d<7; d++){
+const dayDate = new Date(START_DATE.getFullYear(), START_DATE.getMonth(), START_DATE.getDate()+w*7+d);
+const isAfterProva = dayDate > new Date(2026,4,30);
+
+const col = document.createElement('div');
+col.className = 'day-col';
+
+const dayTopics = schedule[w][d];
+const hasMpes = dayTopics.some(t => getMateria(t.materia).concurso==='mpes');
+const hasSefaz = dayTopics.some(t => getMateria(t.materia).concurso==='sefaz');
+const headerCls = hasMpes && hasSefaz ? 'both-day' : hasMpes ? 'mpes-day' : 'sefaz-day';
+
+const h = dayTopics.reduce((s,t)=>s+t.horas,0);
+const icon = hasMpes && hasSefaz ? '🟣🟢' : hasMpes ? '🟣' : '🟢';
+
+col.innerHTML = `<div class="day-header ${headerCls}">${icon} ${DAYS[d]} <span style="float:right;font-weight:400;">${dayDate.getDate()}/${dayDate.getMonth()+1}${isAfterProva?' ⛔':''}${h>0?' · '+h.toFixed(1)+'h':''}</span></div>`;
+
+const body = document.createElement('div');
+body.className = 'day-body';
+body.dataset.w = w;
+body.dataset.d = d;
+body.dataset.zone = 'day';
+setupDropZone(body);
+
+if(isAfterProva){
+body.innerHTML = '<div style="padding:12px;font-size:11px;color:var(--texto-leve);text-align:center;">Após a prova</div>';
+} else {
+dayTopics.forEach(t => body.appendChild(createTaskCard(t)));
+const addBtn = document.createElement('button');
+addBtn.className = 'btn-add-topic';
+addBtn.textContent = '+ Adicionar';
+addBtn.onclick = () => openAddModal(w, d);
+body.appendChild(addBtn);
+}
+
+col.appendChild(body);
+grid.appendChild(col);
+}
+wrap.appendChild(grid);
+}
+
+const KANBAN_COLS = [
+{id:'proximo', label:'📋 Próximo'},
+{id:'iniciado', label:'🔄 Iniciado'},
+{id:'revisar', label:'🔍 Revisar'},
+{id:'finalizado',label:'✅ Finalizado'},
+];
+
+function renderKanbanView(w){
+const wrap = document.getElementById(`week-view-${w}`);
+const board = document.createElement('div');
+board.className = 'kanban-board';
+const topics = schedule[w].flat();
+
+KANBAN_COLS.forEach(col => {
+const colTopics = topics.filter(t=>t.status===col.id);
+const colDiv = document.createElement('div');
+colDiv.className = 'kanban-col';
+colDiv.dataset.col = col.id;
+colDiv.innerHTML = `<div class="kanban-col-header"><span class="kanban-col-title">${col.label}</span><span class="kanban-col-count">${colTopics.length}</span></div>`;
+const body = document.createElement('div');
+body.className = 'kanban-col-body';
+body.dataset.col = col.id; body.dataset.w = w; body.dataset.zone = 'kanban';
+setupDropZone(body);
+colTopics.forEach(t => body.appendChild(createTaskCard(t)));
+colDiv.appendChild(body);
+board.appendChild(colDiv);
+});
+wrap.appendChild(board);
+}
+
+function createTaskCard(t){
+const m = getMateria(t.materia);
+const card = document.createElement('div');
+card.className = 'task-card';
+card.id = 'card-'+t.id;
+card.draggable = true;
+card.dataset.id = t.id;
+
+const impLabel = {alta:'🔴 Alta',media:'🟡 Média',baixa:'🟢 Baixa'}[t.importancia]||t.importancia;
+const metodLabel = t.metodo ? ({video:'🎬 Vídeo',questoes:'📝 Questões',leitura:'📖 Leitura'}[t.metodo]||t.metodo) : '';
+const tagCls = m.concurso==='sefaz' ? 'tag-sefaz' : 'tag-mpes';
+
+card.innerHTML = `
+<div class="task-card-top">
+<span class="tag ${tagCls}" style="background:${m.bg};color:${m.cor};">${m.emoji} ${m.nome.length>18?m.nome.slice(0,16)+'…':m.nome}</span>
+<span class="tag tag-imp-${t.importancia}">${impLabel}</span>
+</div>
+<div class="task-card-title">${t.titulo}</div>
+<div class="task-card-bottom">
+<select class="status-select" onchange="changeStatus('${t.id}',this.value)">
+<option value="proximo" ${t.status==='proximo'? 'selected':''}>📋 Próximo</option>
+<option value="iniciado" ${t.status==='iniciado'? 'selected':''}>🔄 Iniciado</option>
+<option value="revisar" ${t.status==='revisar'? 'selected':''}>🔍 Revisar</option>
+<option value="finalizado"${t.status==='finalizado'?'selected':''}>✅ Finalizado</option>
+</select>
+<select class="task-select" onchange="changeMetodo('${t.id}',this.value)">
+<option value="" ${!t.metodo?'selected':''}>— Método —</option>
+<option value="video" ${t.metodo==='video'? 'selected':''}>🎬 Vídeo</option>
+<option value="questoes" ${t.metodo==='questoes'?'selected':''}>📝 Questões</option>
+<option value="leitura" ${t.metodo==='leitura'? 'selected':''}>📖 Leitura</option>
+</select>
+<div class="task-actions">
+<button class="task-btn" title="Editar" onclick="openEditModal('${t.id}')">✏️</button>
+<button class="task-btn" title="Excluir" onclick="openDeleteModal('${t.id}')">🗑️</button>
+</div>
+</div>
+<div style="font-size:10px;color:var(--texto-leve);margin-top:4px;">${metodLabel?metodLabel+' · ':''}${t.horas}h</div>
+`;
+
+card.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain',t.id); card.classList.add('dragging'); });
+card.addEventListener('dragend', () => card.classList.remove('dragging'));
+return card;
+}
+
+function setupDropZone(zone){
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-highlight'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('drag-highlight'));
+zone.addEventListener('drop', e => {
+e.preventDefault();
+zone.classList.remove('drag-highlight');
+const id = e.dataTransfer.getData('text/plain');
+const found = findTopic(id);
+if(!found) return;
+const {topic,w,d} = found;
+if(zone.dataset.zone==='kanban'){
+topic.status = zone.dataset.col;
+} else if(zone.dataset.zone==='day'){
+const nw = parseInt(zone.dataset.w), nd = parseInt(zone.dataset.d);
+schedule[w][d] = schedule[w][d].filter(t=>t.id!==id);
+topic.semana=nw; topic.dia=nd;
+schedule[nw][nd].push(topic);
+}
+saveState(); refreshAll();
+});
+}
+
+function changeStatus(id,val){ const f=findTopic(id); if(f){f.topic.status=val; saveState(); refreshAll();} }
+function changeMetodo(id,val){ const f=findTopic(id); if(f){f.topic.metodo=val; saveState();} }
+
+function refreshAll(){
+renderCalendar();
+renderWeekContent();
+renderStats();
+document.querySelectorAll('.week-tab').forEach(tab=>{
+const w=parseInt(tab.dataset.w);
+const topics=schedule[w].flat();
+const done=topics.filter(t=>t.status==='finalizado').length;
+tab.classList.toggle('done',done===topics.length&&topics.length>0);
+});
+}
+
+function populateEditSelects(){
+const matSel = document.getElementById('editMateria');
+matSel.innerHTML = MATERIAS_DEF.map(m=>
+`<option value="${m.id}">${m.emoji} [${m.concurso.toUpperCase()}] ${m.nome}</option>`
+).join('');
+const semSel = document.getElementById('editSemana');
+semSel.innerHTML = Array.from({length:TOTAL_WEEKS},(_,i)=>
+`<option value="${i}">Semana ${i+1}</option>`
+).join('');
+}
+
+function openEditModal(id){
+const found = findTopic(id);
+if(!found) return;
+editingId=id; editingIsNew=false;
+const {topic} = found;
+document.getElementById('editModalTitle').textContent = 'Editar Tópico';
+document.getElementById('editTitle').value = topic.titulo;
+document.getElementById('editMateria').value = topic.materia;
+document.getElementById('editImportancia').value = topic.importancia;
+document.getElementById('editMetodo').value = topic.metodo||'';
+document.getElementById('editStatus').value = topic.status;
+document.getElementById('editSemana').value = topic.semana;
+document.getElementById('editDia').value = topic.dia;
+document.getElementById('editHoras').value = topic.horas;
+document.getElementById('editModal').classList.add('open');
+}
+
+function openAddModal(w,d=0){
+editingId=null; editingIsNew=true;
+document.getElementById('editModalTitle').textContent = 'Adicionar Tópico';
+document.getElementById('editTitle').value = '';
+document.getElementById('editMateria').value = MATERIAS_DEF[0].id;
+document.getElementById('editImportancia').value = 'media';
+document.getElementById('editMetodo').value = '';
+document.getElementById('editStatus').value = 'proximo';
+document.getElementById('editSemana').value = w;
+document.getElementById('editDia').value = d;
+document.getElementById('editHoras').value = '1';
+document.getElementById('editModal').classList.add('open');
+}
+function closeEditModal(){ document.getElementById('editModal').classList.remove('open'); }
+
+function saveEdit(){
+const titulo = document.getElementById('editTitle').value.trim();
+if(!titulo){ alert('Informe o título do tópico.'); return; }
+const materia = document.getElementById('editMateria').value;
+const importancia = document.getElementById('editImportancia').value;
+const metodo = document.getElementById('editMetodo').value;
+const status = document.getElementById('editStatus').value;
+const semana = parseInt(document.getElementById('editSemana').value);
+const dia = parseInt(document.getElementById('editDia').value);
+const horas = parseFloat(document.getElementById('editHoras').value);
+const m = getMateria(materia);
+
+if(editingIsNew){
+const newT = {
+id: materia+'_new_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),
+titulo, materia, concurso: m.concurso, importancia, metodo, status, semana, dia, horas
+};
+schedule[semana][dia].push(newT);
+} else {
+const found = findTopic(editingId);
+if(!found){ closeEditModal(); return; }
+const {topic,w,d} = found;
+if(w!==semana || d!==dia){
+schedule[w][d] = schedule[w][d].filter(t=>t.id!==editingId);
+topic.semana=semana; topic.dia=dia;
+schedule[semana][dia].push(topic);
+}
+Object.assign(topic, {titulo,materia,concurso:m.concurso,importancia,metodo,status,horas});
+}
+saveState(); closeEditModal(); refreshAll();
+}
+
+function openDeleteModal(id){ deletingId=id; document.getElementById('confirmModal').classList.add('open'); }
+function closeConfirmModal(){ deletingId=null; document.getElementById('confirmModal').classList.remove('open'); }
+function confirmDelete(){ if(!deletingId) return; removeTopic(deletingId); saveState(); closeConfirmModal(); refreshAll(); }
+
+function filterMaterias(filter, btn){
+materiasFilter = filter;
+document.querySelectorAll('.cf-btn').forEach(b => {
+b.className = 'cf-btn';
+if(b===btn){
+if(filter==='all') b.classList.add('ativo-all');
+else if(filter==='mpes') b.classList.add('ativo-mpes');
+else b.classList.add('ativo-sefaz');
+}
+});
+renderMaterias();
+}
+
+function renderMaterias(){
+const grid = document.getElementById('materiasGrid');
+const impOrd = {alta:0,media:1,baixa:2};
+const sorted = [...MATERIAS_DEF]
+.filter(m => materiasFilter==='all' || m.concurso===materiasFilter)
+.sort((a,b)=>b.pts-a.pts);
+
+grid.innerHTML = '';
+sorted.forEach(m => {
+const card = document.createElement('div');
+card.className = 'materia-card';
+const topicsSorted = [...m.topicos].sort((a,b)=>impOrd[a.imp]-impOrd[b.imp]);
+const concursoBadge = m.concurso==='mpes'
+? `<span class="tag tag-mpes" style="font-size:10px;">🟣 MPES</span>`
+: `<span class="tag tag-sefaz" style="font-size:10px;">🟢 SEFAZ</span>`;
+card.innerHTML = `
+<div class="materia-card-header" style="background:${m.bg};">
+<div class="materia-card-icon" style="background:${m.cor};color:#fff;">${m.emoji}</div>
+<div class="materia-card-info">
+<h4>${m.nome}</h4>
+<p>${m.topicos.length} tópicos · ${concursoBadge.replace(/"/g,"'")}</p>
+</div>
+<div class="materia-card-pts">
+<div class="pts-val" style="color:${m.cor};">${m.pts}</div>
+<div class="pts-lbl">pts</div>
+</div>
+</div>
+<div class="materia-topics">
+${topicsSorted.map(t=>`
+<div class="topic-row">
+<div class="topic-imp" style="background:${t.imp==='alta'?'#9B1C4A':t.imp==='media'?'#B45309':'#0D5C38'};"></div>
+<span>${t.t}</span>
+<span class="tag tag-imp-${t.imp}" style="margin-left:auto;flex-shrink:0;">${t.imp}</span>
+</div>
+`).join('')}
+</div>
+`;
+grid.appendChild(card);
+});
+}
+
+function renderStats(){
+const all = getAllTopics();
+const done = all.filter(t=>t.status==='finalizado').length;
+const inic = all.filter(t=>t.status==='iniciado').length;
+const rev = all.filter(t=>t.status==='revisar').length;
+const hDone = all.filter(t=>t.status==='finalizado').reduce((s,t)=>s+t.horas,0);
+const hTotal = all.reduce((s,t)=>s+t.horas,0);
+const mpesDone = all.filter(t=>t.status==='finalizado'&&getMateria(t.materia).concurso==='mpes').length;
+const mpesTot = all.filter(t=>getMateria(t.materia).concurso==='mpes').length;
+const sefazDone= all.filter(t=>t.status==='finalizado'&&getMateria(t.materia).concurso==='sefaz').length;
+const sefazTot = all.filter(t=>getMateria(t.materia).concurso==='sefaz').length;
+
+document.getElementById('statsGrid').innerHTML = `
+<div class="stat-card"><div class="stat-val">${all.length}</div><div class="stat-lbl">Total de Tópicos</div></div>
+<div class="stat-card"><div class="stat-val" style="color:var(--sefaz-mid);">${done}</div><div class="stat-lbl">Finalizados</div><div class="stat-sub">${all.length?Math.round(done/all.length*100):0}%</div></div>
+<div class="stat-card"><div class="stat-val" style="color:var(--amber);">${inic}</div><div class="stat-lbl">Iniciados</div></div>
+<div class="stat-card"><div class="stat-val" style="color:var(--rose);">${rev}</div><div class="stat-lbl">Revisar</div></div>
+<div class="stat-card"><div class="stat-val" style="color:var(--violet);">${mpesDone}</div><div class="stat-lbl">🟣 MPES prontos</div><div class="stat-sub">de ${mpesTot}</div></div>
+<div class="stat-card"><div class="stat-val" style="color:var(--sefaz-dark);">${sefazDone}</div><div class="stat-lbl">🟢 SEFAZ prontos</div><div class="stat-sub">de ${sefazTot}</div></div>
+<div class="stat-card"><div class="stat-val">${hDone.toFixed(0)}h</div><div class="stat-lbl">Horas concluídas</div><div class="stat-sub">de ${hTotal.toFixed(0)}h</div></div>
+`;
+
+const chart = document.getElementById('weeklyChart');
+chart.innerHTML = '';
+for(let w=0; w<TOTAL_WEEKS; w++){
+const wt = schedule[w].flat();
+const wd = wt.filter(t=>t.status==='finalizado').length;
+const pct = wt.length ? wd/wt.length : 0;
+const bar = document.createElement('div');
+bar.className = 'bar-item';
+bar.innerHTML = `
+<div class="bar-fill" style="height:${Math.max(4,pct*90)}px;background:${pct>0.7?'var(--violet)':pct>0.3?'var(--lilac)':'var(--borda)'};"></div>
+<div class="bar-label">${w+1}</div>
+`;
+chart.appendChild(bar);
+}
+
+const statMat = document.getElementById('statsMateriaGrid');
+statMat.innerHTML = '';
+[...MATERIAS_DEF].sort((a,b)=>b.pts-a.pts).forEach(m => {
+const mt = all.filter(t=>t.materia===m.id);
+const md = mt.filter(t=>t.status==='finalizado').length;
+const pct = mt.length ? Math.round(md/mt.length*100) : 0;
+const div = document.createElement('div');
+div.className = 'stat-materia-row';
+div.innerHTML = `
+<div class="stat-materia-top">
+<span class="stat-materia-name">${m.emoji} ${m.nome}</span>
+<span class="stat-materia-pct" style="color:${m.cor};">${pct}%</span>
+</div>
+<div class="stat-bar"><div class="stat-bar-fill" style="width:${pct}%;background:${m.cor};"></div></div>
+<div style="display:flex;justify-content:space-between;margin-top:4px;">
+<span style="font-size:11px;color:var(--texto-leve);">${md}/${mt.length} tópicos · ${m.pts}pts</span>
+<span style="font-size:11px;color:var(--texto-leve);">${mt.filter(t=>t.status==='iniciado').length} em andamento</span>
+</div>
+`;
+statMat.appendChild(div);
+});
+}
+
+function switchTab(id){
+document.querySelectorAll('.tab-btn').forEach((b,i) => {
+b.classList.toggle('active', ['planner','materias','stats'][i]===id);
+});
+document.querySelectorAll('.tab-pane').forEach(p => {
+p.classList.toggle('active', p.id==='tab-'+id);
+});
+}
+
+document.getElementById('editModal').addEventListener('click', e=>{if(e.target===e.currentTarget)closeEditModal();});
+document.getElementById('confirmModal').addEventListener('click', e=>{if(e.target===e.currentTarget)closeConfirmModal();});
+
+init();
+</script>
+
+</body>
+</html>
